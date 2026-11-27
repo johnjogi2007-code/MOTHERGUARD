@@ -1,0 +1,520 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated MOTHERGUARD user account profile and active role preference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "activeRole": {
+          "type": "string",
+          "enum": ["mother", "worker"]
+        },
+        "centreName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "phoneVerified": {
+          "type": "boolean"
+        },
+        "smsAlertsEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "activeRole", "createdAt", "updatedAt"]
+    },
+    "Beneficiary": {
+      "title": "Beneficiary",
+      "description": "Registered pregnant woman, lactating mother, or infant under Anganwadi care.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ageYears": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["pregnant", "lactating", "infant"]
+        },
+        "stageValue": {
+          "type": "number"
+        },
+        "stageUnit": {
+          "type": "string",
+          "enum": ["weeks", "months"]
+        },
+        "bloodGroup": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["normal", "attention", "high_risk"]
+        },
+        "riskNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "anganwadiCentre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "familyContactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "familyContactPhone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "workerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "workerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "nextCheckupDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "fullName",
+        "ageYears",
+        "category",
+        "stageValue",
+        "stageUnit",
+        "bloodGroup",
+        "riskLevel",
+        "anganwadiCentre",
+        "familyContactName",
+        "familyContactPhone",
+        "nextCheckupDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HealthLog": {
+      "title": "HealthLog",
+      "description": "Maternal vitals, nutrition, and infant growth check-up entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recordedDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "heightCm": {
+          "type": "number"
+        },
+        "hemoglobinGdL": {
+          "type": "number"
+        },
+        "bloodPressure": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "nutritionStatus": {
+          "type": "string",
+          "enum": ["adequate", "supplemented", "malnourished"]
+        },
+        "thrProvided": {
+          "type": "boolean"
+        },
+        "abnormalFlag": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "beneficiaryId",
+        "recordedDate",
+        "weightKg",
+        "nutritionStatus",
+        "thrProvided",
+        "abnormalFlag",
+        "createdAt"
+      ]
+    },
+    "VaccinationRecord": {
+      "title": "VaccinationRecord",
+      "description": "Scheduled or completed maternal/infant vaccination and SMS reminder state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "vaccineName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "completedDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["upcoming", "due", "overdue", "completed"]
+        },
+        "smsReminderSent": {
+          "type": "boolean"
+        },
+        "lastReminderText": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "beneficiaryId",
+        "beneficiaryName",
+        "vaccineName",
+        "dueDate",
+        "status",
+        "smsReminderSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SosAlert": {
+      "title": "SosAlert",
+      "description": "Emergency SOS dispatch record with GPS coordinates and essential maternal health snapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "bloodGroup": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "stageSummary": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "locationLabel": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "emergencyNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "dispatchedTo": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "acknowledged", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "beneficiaryId",
+        "beneficiaryName",
+        "bloodGroup",
+        "stageSummary",
+        "latitude",
+        "longitude",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrowthMilestone": {
+      "title": "GrowthMilestone",
+      "description": "Age-appropriate infant developmental milestone synced with a registered beneficiary.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "milestoneKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ageBracket": {
+          "type": "string",
+          "enum": ["0-3m", "4-6m", "7-9m", "10-12m", "13-24m", "25-36m"]
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["motor", "communication", "cognitive", "social"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "achieved": {
+          "type": "boolean"
+        },
+        "achievedDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "beneficiaryId",
+        "milestoneKey",
+        "ageBracket",
+        "domain",
+        "title",
+        "description",
+        "achieved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmsAlertLog": {
+      "title": "SmsAlertLog",
+      "description": "Dispatched SMS vaccination, check-up, or emergency alert message sent to a verified user phone.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipientPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "alertType": {
+          "type": "string",
+          "enum": ["vaccination", "otp_verify", "sos", "checkup"]
+        },
+        "messageText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["queued", "dispatched", "carrier_simulated"]
+        },
+        "centreName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "beneficiaryId",
+        "beneficiaryName",
+        "recipientPhone",
+        "alertType",
+        "messageText",
+        "deliveryStatus",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing PII and active role selection."
+    },
+    "/beneficiaries/{beneficiaryId}": {
+      "schema": { "$ref": "#/entities/Beneficiary" },
+      "description": "Registered women and infant care profiles owned by an authenticated user/worker."
+    },
+    "/healthLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HealthLog" },
+      "description": "Maternal vitals, nutrition logs, and infant growth records."
+    },
+    "/vaccinations/{vaccineId}": {
+      "schema": { "$ref": "#/entities/VaccinationRecord" },
+      "description": "Maternal and infant immunization schedule and SMS reminder tracking."
+    },
+    "/sosAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SosAlert" },
+      "description": "Real-time emergency SOS incidents with GPS location and responder status."
+    },
+    "/growthMilestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/GrowthMilestone" },
+      "description": "Infant developmental milestone checklists, achievement dates, and caregiver observation notes."
+    },
+    "/smsAlertLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SmsAlertLog" },
+      "description": "Immutable audit trail of SMS vaccination and safety alert messages sent to connected phone numbers."
+    }
+  }
+}

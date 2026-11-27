@@ -1,0 +1,10 @@
+{
+  "name": "Remix Remix MOTHERGUARD",
+  "description": "An AI-Powered Women\u0027s and Infant Safety \u0026 Anganwadi Care Management System connecting expectant mothers, families, and Anganwadi workers.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

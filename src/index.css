@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --mg-navy: #122337;
+  --mg-teal: #1C9B91;
+  --mg-teal-dark: #147971;
+  --mg-gold: #E6B55C;
+  --mg-coral: #EE7869;
+  --mg-coral-dark: #D65141;
+  --mg-cream: #F8F7F2;
+  --mg-mint: #DCF4EE;
+  --mg-surface: #FFFFFF;
+  --mg-border: #CCDCE1;
+  --mg-muted: #526270;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--mg-cream);
+    color: var(--mg-navy);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ensure Leaflet tiles and controls stay clean inside rounded containers */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}

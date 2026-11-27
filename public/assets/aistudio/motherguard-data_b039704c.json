@@ -1,0 +1,216 @@
+{
+  "project": "MOTHERGUARD",
+  "tagline": "An AI-Powered Women’s and Infant Safety & Anganwadi Care Management System",
+  "team": [
+    "Aleena Raphael",
+    "MOTHERGUARD Care Team"
+  ],
+  "palette": {
+    "navy": "#122337",
+    "teal": "#1C9B91",
+    "gold": "#E6B55C",
+    "coral": "#EE7869",
+    "cream": "#F8F7F2",
+    "mint": "#DCF4EE"
+  },
+  "problems": [
+    {
+      "title": "Missed care schedules",
+      "text": "Families may miss important check-ups or vaccination dates without timely reminders.",
+      "icon": "calendar"
+    },
+    {
+      "title": "Scattered care records",
+      "text": "Maternal health, child growth and nutrition information need organised tracking.",
+      "icon": "file-text"
+    },
+    {
+      "title": "Need for quick support",
+      "text": "Women may need a simple way to alert trusted contacts and locate nearby care centres.",
+      "icon": "siren"
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "Beneficiaries",
+      "detail": "Pregnant women, mothers & infants",
+      "icon": "user"
+    },
+    {
+      "name": "Care network",
+      "detail": "Family & healthcare contacts",
+      "icon": "users"
+    },
+    {
+      "name": "Anganwadi workers",
+      "detail": "Registration, records & follow-up",
+      "icon": "clipboard-check"
+    },
+    {
+      "name": "Care services",
+      "detail": "Hospitals & vaccination centres",
+      "icon": "hospital"
+    }
+  ],
+  "modules": [
+    {
+      "no": "01",
+      "title": "Women’s safety",
+      "text": "One-touch SOS alert with live location and essential health information shared with registered contacts.",
+      "icon": "siren"
+    },
+    {
+      "no": "02",
+      "title": "Maternal & infant health",
+      "text": "Track pregnancy progress, maternal health and infant care records; flag missed check-ups.",
+      "icon": "heart"
+    },
+    {
+      "no": "03",
+      "title": "Nutrition & child development",
+      "text": "Maintain nutrition information and monitor child growth over time.",
+      "icon": "apple"
+    },
+    {
+      "no": "04",
+      "title": "Anganwadi & vaccination care",
+      "text": "Manage beneficiaries, records and vaccination schedules with parent and worker reminders.",
+      "icon": "syringe"
+    }
+  ],
+  "journey": [
+    {
+      "step": 1,
+      "title": "Register",
+      "text": "Anganwadi worker registers a pregnant woman, mother or child.",
+      "icon": "user-plus"
+    },
+    {
+      "step": 2,
+      "title": "Record",
+      "text": "Health, nutrition, growth and vaccination information is maintained.",
+      "icon": "file-text"
+    },
+    {
+      "step": 3,
+      "title": "Monitor",
+      "text": "The system tracks schedules and highlights missed or upcoming care.",
+      "icon": "eye"
+    },
+    {
+      "step": 4,
+      "title": "Notify",
+      "text": "Parents, family members or workers receive relevant alerts and reminders.",
+      "icon": "bell"
+    },
+    {
+      "step": 5,
+      "title": "Respond",
+      "text": "Users can trigger SOS support or locate nearby care centres.",
+      "icon": "send"
+    }
+  ],
+  "ai_features": [
+    {
+      "title": "Personalised reminders",
+      "text": "Uses recorded care information to generate relevant reminders for upcoming care activities.",
+      "icon": "bell"
+    },
+    {
+      "title": "Missed appointment flags",
+      "text": "Identifies missed appointments and helps workers follow up with beneficiaries.",
+      "icon": "alert-triangle"
+    },
+    {
+      "title": "Growth trend highlights",
+      "text": "Highlights unusual child growth trends for attention by the care team.",
+      "icon": "trending-up"
+    }
+  ],
+  "safety_support": [
+    "SOS alert",
+    "Live location sharing",
+    "Nearby hospitals and Anganwadi / vaccination centres"
+  ],
+  "tech_stack": {
+    "Front end": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React.js"
+    ],
+    "Back end & database": [
+      "Node.js",
+      "Express.js",
+      "MySQL"
+    ],
+    "Integrations": [
+      "Google Maps / OpenStreetMap",
+      "SMS gateway: Twilio or MSG91"
+    ],
+    "AI capability": [
+      "Claude API"
+    ]
+  },
+  "primary_users": [
+    "Pregnant women and new mothers",
+    "Parents / family members",
+    "Anganwadi workers",
+    "Healthcare professionals"
+  ],
+  "institutional_customers": [
+    "Local government and public-health programmes",
+    "Anganwadi / community-care networks",
+    "Hospitals and healthcare organisations",
+    "NGOs and CSR-supported initiatives"
+  ],
+  "value": {
+    "Families": "Reminders & SOS support",
+    "Workers": "Organised records & follow-up",
+    "Institutions": "Coordinated care visibility"
+  },
+  "business_model": [
+    {
+      "title": "Institutional licence",
+      "text": "Annual platform access for a local authority, healthcare network or NGO.",
+      "icon": "briefcase"
+    },
+    {
+      "title": "Setup & onboarding",
+      "text": "One-time configuration, training and deployment support.",
+      "icon": "clipboard-check"
+    },
+    {
+      "title": "Maintenance & support",
+      "text": "Annual technical support, updates and service maintenance.",
+      "icon": "wrench"
+    },
+    {
+      "title": "Partnership funding",
+      "text": "CSR or public-health partnerships to support community deployment.",
+      "icon": "link"
+    }
+  ],
+  "differentiators": [
+    {
+      "title": "Integrated approach",
+      "text": "Combines women’s safety, maternal and infant records, nutrition, growth and vaccination follow-up.",
+      "icon": "layers"
+    },
+    {
+      "title": "Connected care network",
+      "text": "Links beneficiaries, family members, Anganwadi workers and healthcare contacts.",
+      "icon": "users"
+    },
+    {
+      "title": "From reminder to response",
+      "text": "Pairs scheduled alerts with SOS support and nearby care-centre information.",
+      "icon": "bell"
+    },
+    {
+      "title": "Potential social impact",
+      "text": "Can support more organised follow-up and help care teams identify people needing attention.",
+      "icon": "heart"
+    }
+  ]
+}

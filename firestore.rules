@@ -1,0 +1,385 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Validation Helpers
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'activeRole', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'activeRole', 'centreName',
+          'phone', 'phoneVerified', 'smsAlertsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.activeRole in ['mother', 'worker']
+        && (!('centreName' in data) || (data.centreName is string && data.centreName.size() <= 120))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 24))
+        && (!('phoneVerified' in data) || data.phoneVerified is bool)
+        && (!('smsAlertsEnabled' in data) || data.smsAlertsEnabled is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBeneficiary(data) {
+      return data.keys().hasAll([
+        'ownerId', 'fullName', 'ageYears', 'category', 'stageValue', 'stageUnit',
+        'bloodGroup', 'riskLevel', 'anganwadiCentre', 'familyContactName',
+        'familyContactPhone', 'nextCheckupDate', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'fullName', 'ageYears', 'category', 'stageValue', 'stageUnit',
+        'bloodGroup', 'riskLevel', 'riskNotes', 'anganwadiCentre', 'familyContactName',
+        'familyContactPhone', 'workerName', 'workerPhone', 'nextCheckupDate',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+      && data.ageYears is number && data.ageYears >= 0 && data.ageYears <= 80
+      && data.category in ['pregnant', 'lactating', 'infant']
+      && data.stageValue is number && data.stageValue >= 0 && data.stageValue <= 72
+      && data.stageUnit in ['weeks', 'months']
+      && data.bloodGroup is string && data.bloodGroup.size() >= 1 && data.bloodGroup.size() <= 12
+      && data.riskLevel in ['normal', 'attention', 'high_risk']
+      && (!('riskNotes' in data) || (data.riskNotes is string && data.riskNotes.size() <= 500))
+      && data.anganwadiCentre is string && data.anganwadiCentre.size() >= 1 && data.anganwadiCentre.size() <= 120
+      && data.familyContactName is string && data.familyContactName.size() >= 1 && data.familyContactName.size() <= 100
+      && data.familyContactPhone is string && data.familyContactPhone.size() >= 4 && data.familyContactPhone.size() <= 24
+      && (!('workerName' in data) || (data.workerName is string && data.workerName.size() <= 100))
+      && (!('workerPhone' in data) || (data.workerPhone is string && data.workerPhone.size() <= 24))
+      && data.nextCheckupDate is string && data.nextCheckupDate.size() >= 4 && data.nextCheckupDate.size() <= 32
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidHealthLog(data) {
+      return data.keys().hasAll([
+        'ownerId', 'beneficiaryId', 'recordedDate', 'weightKg',
+        'nutritionStatus', 'thrProvided', 'abnormalFlag', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'beneficiaryId', 'recordedDate', 'weightKg', 'heightCm',
+        'hemoglobinGdL', 'bloodPressure', 'nutritionStatus', 'thrProvided',
+        'abnormalFlag', 'notes', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && isValidId(data.beneficiaryId)
+      && data.recordedDate is string && data.recordedDate.size() >= 4 && data.recordedDate.size() <= 32
+      && data.weightKg is number && data.weightKg > 0 && data.weightKg <= 250
+      && (!('heightCm' in data) || (data.heightCm is number && data.heightCm > 0 && data.heightCm <= 250))
+      && (!('hemoglobinGdL' in data) || (data.hemoglobinGdL is number && data.hemoglobinGdL > 0 && data.hemoglobinGdL <= 25))
+      && (!('bloodPressure' in data) || (data.bloodPressure is string && data.bloodPressure.size() <= 20))
+      && data.nutritionStatus in ['adequate', 'supplemented', 'malnourished']
+      && data.thrProvided is bool
+      && data.abnormalFlag is bool
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+      && data.createdAt is timestamp;
+    }
+
+    function isValidVaccinationRecord(data) {
+      return data.keys().hasAll([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'vaccineName',
+        'dueDate', 'status', 'smsReminderSent', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'vaccineName',
+        'dueDate', 'completedDate', 'status', 'smsReminderSent',
+        'lastReminderText', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && isValidId(data.beneficiaryId)
+      && data.beneficiaryName is string && data.beneficiaryName.size() >= 1 && data.beneficiaryName.size() <= 120
+      && data.vaccineName is string && data.vaccineName.size() >= 1 && data.vaccineName.size() <= 80
+      && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 32
+      && (!('completedDate' in data) || (data.completedDate is string && data.completedDate.size() <= 32))
+      && data.status in ['upcoming', 'due', 'overdue', 'completed']
+      && data.smsReminderSent is bool
+      && (!('lastReminderText' in data) || (data.lastReminderText is string && data.lastReminderText.size() <= 400))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSosAlert(data) {
+      return data.keys().hasAll([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'bloodGroup',
+        'stageSummary', 'latitude', 'longitude', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'bloodGroup',
+        'stageSummary', 'latitude', 'longitude', 'locationLabel',
+        'emergencyNote', 'dispatchedTo', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && isValidId(data.beneficiaryId)
+      && data.beneficiaryName is string && data.beneficiaryName.size() >= 1 && data.beneficiaryName.size() <= 120
+      && data.bloodGroup is string && data.bloodGroup.size() >= 1 && data.bloodGroup.size() <= 12
+      && data.stageSummary is string && data.stageSummary.size() >= 1 && data.stageSummary.size() <= 120
+      && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+      && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+      && (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 180))
+      && (!('emergencyNote' in data) || (data.emergencyNote is string && data.emergencyNote.size() <= 300))
+      && (!('dispatchedTo' in data) || (data.dispatchedTo is string && data.dispatchedTo.size() <= 240))
+      && data.status in ['active', 'acknowledged', 'resolved']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGrowthMilestone(data) {
+      return data.keys().hasAll([
+        'ownerId', 'beneficiaryId', 'milestoneKey', 'ageBracket',
+        'domain', 'title', 'description', 'achieved', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'beneficiaryId', 'milestoneKey', 'ageBracket',
+        'domain', 'title', 'description', 'achieved', 'achievedDate',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && isValidId(data.beneficiaryId)
+      && data.milestoneKey is string && data.milestoneKey.size() >= 1 && data.milestoneKey.size() <= 64 && data.milestoneKey.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.ageBracket in ['0-3m', '4-6m', '7-9m', '10-12m', '13-24m', '25-36m']
+      && data.domain in ['motor', 'communication', 'cognitive', 'social']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 240
+      && data.achieved is bool
+      && (!('achievedDate' in data) || (data.achievedDate is string && data.achievedDate.size() <= 32))
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSmsAlertLog(data) {
+      return data.keys().hasAll([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'recipientPhone',
+        'alertType', 'messageText', 'deliveryStatus', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'beneficiaryId', 'beneficiaryName', 'recipientPhone',
+        'alertType', 'messageText', 'deliveryStatus', 'centreName', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && isValidId(data.beneficiaryId)
+      && data.beneficiaryName is string && data.beneficiaryName.size() >= 1 && data.beneficiaryName.size() <= 120
+      && data.recipientPhone is string && data.recipientPhone.size() >= 6 && data.recipientPhone.size() <= 24
+      && data.alertType in ['vaccination', 'otp_verify', 'sos', 'checkup']
+      && data.messageText is string && data.messageText.size() >= 1 && data.messageText.size() <= 400
+      && data.deliveryStatus in ['queued', 'dispatched', 'carrier_simulated']
+      && (!('centreName' in data) || (data.centreName is string && data.centreName.size() <= 120))
+      && data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (PII Isolated to Owner or Admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeRole', 'displayName', 'centreName', 'phone',
+          'phoneVerified', 'smsAlertsEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Collection: /beneficiaries/{beneficiaryId}
+    match /beneficiaries/{beneficiaryId} {
+      allow get: if isValidId(beneficiaryId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(beneficiaryId)
+        && isValidBeneficiary(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(beneficiaryId)
+        && isValidBeneficiary(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'ageYears', 'category', 'stageValue', 'stageUnit', 'bloodGroup',
+            'riskLevel', 'riskNotes', 'anganwadiCentre', 'familyContactName',
+            'familyContactPhone', 'workerName', 'workerPhone', 'nextCheckupDate', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(beneficiaryId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /healthLogs/{logId}
+    match /healthLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(logId)
+        && isValidHealthLog(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId))
+        && getAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId)).data.ownerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /vaccinations/{vaccineId}
+    match /vaccinations/{vaccineId} {
+      allow get: if isValidId(vaccineId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(vaccineId)
+        && isValidVaccinationRecord(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId))
+        && getAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(vaccineId)
+        && isValidVaccinationRecord(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().beneficiaryId == existing().beneficiaryId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'completed' || isAdmin())
+        && (
+          isAdmin() ||
+          (
+            incoming().status == 'completed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedDate', 'updatedAt'])
+          ) ||
+          (
+            incoming().smsReminderSent == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['smsReminderSent', 'lastReminderText', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(vaccineId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /sosAlerts/{alertId}
+    match /sosAlerts/{alertId} {
+      allow get: if isValidId(alertId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(alertId)
+        && isValidSosAlert(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId))
+        && getAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(alertId)
+        && isValidSosAlert(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().beneficiaryId == existing().beneficiaryId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'resolved' || isAdmin())
+        && (
+          isAdmin() ||
+          (
+            existing().status == 'active' &&
+            incoming().status in ['acknowledged', 'resolved'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().status == 'acknowledged' &&
+            incoming().status == 'resolved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(alertId) && isAdmin();
+    }
+
+    // Collection: /growthMilestones/{milestoneId}
+    match /growthMilestones/{milestoneId} {
+      allow get: if isValidId(milestoneId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(milestoneId)
+        && isValidGrowthMilestone(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId))
+        && getAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(milestoneId)
+        && isValidGrowthMilestone(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().beneficiaryId == existing().beneficiaryId
+        && incoming().milestoneKey == existing().milestoneKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['achieved', 'achievedDate', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(milestoneId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /smsAlertLogs/{logId} (Immutable Audit Trail)
+    match /smsAlertLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(logId)
+        && isValidSmsAlertLog(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId))
+        && getAfter(/databases/$(database)/documents/beneficiaries/$(incoming().beneficiaryId)).data.ownerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}
