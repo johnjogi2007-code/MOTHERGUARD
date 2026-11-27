@@ -12,6 +12,7 @@ import { getTranslations } from '../../services/i18n';
 import { MgIcon } from './MgIcon';
 import { GrowthMilestonesChart } from './GrowthMilestonesChart';
 import { GrowthPhotoCaptureCard } from './GrowthPhotoCaptureCard';
+import { ChildGrowthD3Chart } from './ChildGrowthD3Chart';
 
 interface ChildGrowthScreenProps {
   language: Language;
@@ -290,6 +291,9 @@ export const ChildGrowthScreen: React.FC<ChildGrowthScreenProps> = ({
           </form>
         </div>
       </div>
+
+      {/* D3-Based Child Growth Trends Visualization */}
+      <ChildGrowthD3Chart growthRecords={childRecords} childName={activeChild.name} />
 
       {/* Infant Monthly Measurement-Mat Photo Capture & Timeline */}
       <GrowthPhotoCaptureCard
